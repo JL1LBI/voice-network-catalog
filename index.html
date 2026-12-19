@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>デジタルボイス世界ガイドマップ</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --paper:#f7ecd4; --paper2:#fdf6e3; --ink:#43351f; --ink-soft:#7a6748;
+    --accent:#b3542e; --sea:#a8c8bd; --line:#d9c49a;
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP",serif;
+    --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;
+  }
+  html,body{height:100%}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 20% -10%, #e9d9b8 0, transparent 60%),
+      radial-gradient(900px 700px at 110% 110%, #cfe0d2 0, transparent 55%),
+      linear-gradient(160deg,#e7d6b4,#dcc79e 55%,#cdb488);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow:hidden;
+  }
+  .stage{height:100dvh;display:flex;align-items:center;justify-content:center;padding:14px 10px calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .book{position:relative;width:min(920px,100%);height:min(100%,760px);perspective:1800px}
+  .page{
+    position:absolute;inset:0;border-radius:10px 18px 18px 10px;overflow:hidden;
+    background:
+      radial-gradient(600px 300px at 85% 0%,rgba(255,255,255,.55),transparent 60%),
+      linear-gradient(90deg,rgba(120,90,40,.16),transparent 34px),
+      linear-gradient(180deg,var(--paper2),var(--paper));
+    box-shadow:0 24px 50px rgba(74,52,18,.35),0 4px 14px rgba(74,52,18,.25),inset 0 0 0 1px rgba(150,118,66,.35);
+    transform-origin:left center; backface-visibility:hidden;
+  }
+  .page::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+    background-image:radial-gradient(rgba(150,118,66,.10) 1px,transparent 1.4px);background-size:7px 7px}
+  .book.flip-next .page{animation:flipNext .56s ease-in-out}
+  .book.flip-prev .page{animation:flipPrev .56s ease-in-out}
+  @keyframes flipNext{0%{transform:rotateY(0)}50%{transform:rotateY(-88deg);filter:brightness(.82)}100%{transform:rotateY(0)}}
+  @keyframes flipPrev{0%{transform:rotateY(0)}50%{transform:rotateY(88deg);filter:brightness(.82)}100%{transform:rotateY(0)}}
+  @media (prefers-reduced-motion:reduce){.book.flip-next .page,.book.flip-prev .page{animation:none}}
+  .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,4vw,44px) clamp(48px,6vw,58px);scrollbar-width:thin}
+  /* edge tap zones */
+  .edge{position:absolute;top:0;bottom:0;width:44px;z-index:5;border:0;background:transparent;cursor:pointer;padding:0;min-height:44px}
+  .edge.left{left:0}.edge.right{right:0}
+  .edge span{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:52px;display:grid;place-items:center;
+    font-size:20px;color:var(--ink-soft);background:rgba(253,246,227,.75);border:1px solid var(--line);
+    opacity:.45;transition:opacity .2s}
+  .edge.left span{left:4px;border-radius:0 10px 10px 0}
+  .edge.right span{right:4px;border-radius:10px 0 0 10px}
+  .edge:hover span,.edge:focus-visible span{opacity:1}
+  .edge:disabled{cursor:default}.edge:disabled span{opacity:.12}
+  /* bottom controls */
+  .controls{position:fixed;right:16px;z-index:10;display:flex;align-items:center;gap:10px;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .controls .folio{font-family:var(--serif);font-size:13px;letter-spacing:.12em;color:#5d4a2a;
+    background:rgba(253,246,227,.8);border:1px solid rgba(150,118,66,.4);border-radius:999px;padding:7px 12px}
+  .controls button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(150,118,66,.55);
+    background:rgba(253,246,227,.92);color:var(--ink);font-size:19px;cursor:pointer;
+    box-shadow:0 6px 16px rgba(74,52,18,.28)}
+  .controls button:hover{background:#fff8e8}
+  .controls button:disabled{opacity:.35;cursor:default}
+  .home-btn{position:fixed;left:16px;z-index:10;height:40px;padding:0 16px;border-radius:999px;
+    border:1px solid rgba(150,118,66,.55);background:rgba(253,246,227,.9);color:var(--ink);
+    font-family:var(--serif);font-size:13px;letter-spacing:.1em;cursor:pointer;box-shadow:0 6px 16px rgba(74,52,18,.25);
+    bottom:calc(17px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* typography */
+  h1,h2,h3{font-family:var(--serif);margin:0}
+  .kicker{font-size:12px;letter-spacing:.34em;color:var(--accent);font-weight:700}
+  .rule{height:2px;background:linear-gradient(90deg,var(--accent),transparent);border:0;margin:14px 0}
+  p{line-height:1.95;font-size:15px}
+  /* cover */
+  .cover{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%}
+  .cover .badge{border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:5px 16px;
+    font-size:12px;letter-spacing:.3em;font-weight:700}
+  .cover h1{font-size:clamp(30px,6.4vw,54px);line-height:1.35;margin:20px 0 6px;letter-spacing:.04em}
+  .cover .sub{font-family:var(--serif);font-size:clamp(14px,2.6vw,18px);color:var(--ink-soft);letter-spacing:.14em}
+  .cover-art{width:min(560px,92%);margin:22px auto 6px}
+  .cover .hint{margin-top:16px;font-size:13px;color:var(--ink-soft)}
+  .cover .hint b{color:var(--accent)}
+  /* map */
+  .map-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+  .map-head h2{font-size:clamp(24px,4.6vw,36px)}
+  .map-head p{margin:0;color:var(--ink-soft);font-size:13.5px}
+  .map-wrap{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#b9d2c6}
+  .map-wrap svg{display:block;width:100%;height:auto}
+  .country-shape{cursor:pointer;transition:filter .15s}
+  .country-shape:hover,.country-shape:focus{filter:brightness(1.1) saturate(1.15);outline:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{border:1.5px solid var(--line);background:rgba(255,252,242,.85);border-radius:999px;
+    padding:8px 14px 8px 10px;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--ink);min-height:38px}
+  .chip:hover{border-color:var(--accent)}
+  .chip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.18)}
+  .map-note{font-size:12.5px;color:var(--ink-soft);margin-top:12px}
+  /* country page */
+  .country-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 20px}
+  .country-head h2{font-size:clamp(30px,6vw,48px);line-height:1.2}
+  .country-head .reading{font-family:var(--serif);color:var(--ink-soft);font-size:15px;letter-spacing:.12em;padding-bottom:8px}
+  .flavor{font-family:var(--serif);font-size:clamp(16px,3vw,20px);color:var(--accent);margin:10px 0 0}
+  .scene{margin:18px 0 6px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+  .scene svg{display:block;width:100%;height:auto}
+  .scene figcaption{font-size:12px;color:var(--ink-soft);padding:8px 14px;background:rgba(255,252,242,.7)}
+  .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 34px;margin-top:8px}
+  @media (max-width:680px){.cols{grid-template-columns:1fr}}
+  .cols h3{font-size:16px;letter-spacing:.14em;margin:16px 0 8px;color:var(--ink)}
+  .cols h3::before{content:"◆ ";color:var(--accent);font-size:11px;vertical-align:2px}
+  .spots{list-style:none;margin:0;padding:0}
+  .spots li{padding:9px 2px;border-bottom:1px dashed var(--line)}
+  .spots b{font-family:var(--serif);font-size:15px}
+  .spots .note{display:block;font-size:13px;color:var(--ink-soft);line-height:1.7;margin-top:2px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;color:#fff;border-radius:4px;
+    padding:2px 8px;margin-left:8px;vertical-align:2px}
+  .manners{background:rgba(255,252,242,.75);border:1.5px solid var(--line);border-radius:12px;padding:4px 18px 12px;margin-top:16px}
+  .manners p{margin:6px 0;font-size:14px}
+  .stamp{float:right;width:76px;height:76px;border:2.5px solid var(--accent);border-radius:50%;color:var(--accent);
+    display:grid;place-items:center;text-align:center;font-family:var(--serif);font-size:11px;line-height:1.5;
+    transform:rotate(10deg);opacity:.75;margin:14px 0 8px 14px;padding:6px}
+  /* index */
+  .index-list{list-style:none;margin:18px 0 0;padding:0}
+  .index-list button{width:100%;display:flex;align-items:baseline;gap:12px;background:none;border:0;cursor:pointer;
+    padding:13px 6px;border-bottom:1px dashed var(--line);text-align:left;color:var(--ink);min-height:48px}
+  .index-list button:hover{background:rgba(255,252,242,.7)}
+  .index-list i{width:13px;height:13px;border-radius:50%;flex:none;align-self:center;border:1px solid rgba(0,0,0,.18)}
+  .index-list b{font-family:var(--serif);font-size:18px;white-space:nowrap}
+  .index-list span{color:var(--ink-soft);font-size:13px}
+  .index-list em{margin-left:auto;font-style:normal;font-family:var(--serif);color:var(--ink-soft);font-size:13px;white-space:nowrap}
+
+  /* glossary appendix */
+  .gloss-intro{color:var(--ink-soft);font-size:14px}
+  .gloss{list-style:none;margin:10px 0 0;padding:0}
+  .gloss li{padding:11px 2px;border-bottom:1px dashed var(--line)}
+  .gloss b{font-family:var(--serif);font-size:16.5px}
+  .gloss .jp{color:var(--accent);font-size:12.5px;font-weight:700;letter-spacing:.08em;margin-left:8px}
+  .gloss .note{display:block;font-size:13.5px;line-height:1.8;color:var(--ink);margin-top:3px}
+  .gloss .say{display:block;font-size:12.5px;line-height:1.7;color:var(--ink-soft);margin-top:2px}
+  .colophon{margin-top:26px;font-size:12.5px;color:var(--ink-soft);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="book" id="book">
+    <div class="page"><div class="scroll" id="scroll"><main id="content"></main></div></div>
+    <button class="edge left" id="edgePrev" aria-label="前のページへ"><span>‹</span></button>
+    <button class="edge right" id="edgeNext" aria-label="次のページへ"><span>›</span></button>
+  </div>
+</div>
+<button class="home-btn" id="homeBtn" type="button">地図へ戻る</button>
+<nav class="controls" aria-label="ページ送り">
+  <span class="folio" id="folio"></span>
+  <button id="btnPrev" type="button" aria-label="前のページ">‹</button>
+  <button id="btnNext" type="button" aria-label="次のページ">›</button>
+</nav>
+
+<script>
+"use strict";
+/* ---------- 国データ ---------- */
+var COUNTRIES = [
+ { id:"beacon", name:"Beacon", reading:"ビーコン国 ― QSO Oneの灯台の国", color:"#e08a3c",
+   flavor:"「みんな、ここにいる」",
+   caption:"港の灯台と、集まる船。入ってくれば誰かが見える国。",
+   desc:"スマートフォンとPCのアプリ「QSO One」の中に広がる、比較的新しい国です。ルームに入ると、誰がいて、誰が話しているかが目に見える。だから「CQを出して待つ」よりも「広場に顔を出して、輪に加わる」感覚に近い国です。日本語の広場は連日賑わい、夜になると各地から人が集まってきます。",
+   spots:[
+     ["Japan","首都。日本語のメイン広場。まずはここを覗くのが定番の旅程です。","首都"],
+     ["Japan-X","首都の隣町。Japanが混んでいるときの受け皿であり、長話の避難所。","隣町"],
+     ["世界各地のルーム","国境を越えた広場が無数に。英語圏のルームも気軽に覗けます。",""]],
+   manners:"入室したら、まず少し聞く。名乗るときはコールサインを。話している人の順番を待てば、自然と輪に入れます。",
+   motif:"lighthouse", sky:["#f6c177","#fdeeda"], hill:"#c97b4a" },
+ { id:"dstar", name:"D-STAR", reading:"ディースター国 ― 星空と呪文の国", color:"#5b7fb8",
+   flavor:"「XLX……その呪文、覚えた？」",
+   caption:"天文台の丘。リフレクターの名前は、呪文のように唱える。",
+   desc:"日本生まれのデジタル方式が治める、歴史ある国です。山の上のレピータから入り、リフレクターという「星の集会所」へ飛ぶ。REFやXLXといった名前には番号とモジュールの文字が付き、慣れるまでは呪文の暗記帳が手放せません。でも、その呪文が通じた瞬間の嬉しさは格別です。",
+   spots:[
+     ["REFリフレクター","古くからの集会所。REF＋番号＋モジュール文字で行き先を指定します。",""],
+     ["XLXリフレクター","他方式とも橋が架かる多言語対応の集会所。名前の唱え方が旅の醍醐味。",""],
+     ["各地のレピータ","山やビルの上の入口。地元の声が聞こえる、国の玄関口です。",""]],
+   manners:"接続先を変える前に、誰も話していないか確認を。呪文（接続先）はゆっくり、確実に。",
+   motif:"observatory", sky:["#33477d","#a8bde0"], hill:"#46587f" },
+ { id:"wiresx", name:"WIRES-X", reading:"ワイヤーズエックス国 ― 静寂の森の国", color:"#6d9a6a",
+   flavor:"「静かすぎて、世界に俺だけ？」",
+   caption:"深い森の小屋。静けさそのものが、この国の名物。",
+   desc:"八重洲無線のネットワークが広がる、緑深い国です。ルームは数多くあるのに、人の気配は控えめ。CQを出しても返事はなく、森の静けさだけが返ってくる日もあります。でも、その静けさの中で偶然誰かと出会えたときの喜びは、賑やかな国では味わえないものです。",
+   spots:[
+     ["ALL JA-CQ-ROOM","日本の玄関口として知られるルーム。旅の起点はここから。","玄関"],
+     ["番号で呼ばれるルームたち","ルーム番号をダイヤルして訪ねる、小さな集落の数々。",""],
+     ["ノード局の小屋","各地のノードが入口。地元の周波数から森へ入ります。",""]],
+   manners:"静かな国では、長めにCQを。返事がなくても、それはそれでこの国の風景です。",
+   motif:"cabin", sky:["#bcd6b8","#f2f6e4"], hill:"#5d8560" },
+ { id:"peanut", name:"Peanut", reading:"ピーナッツ国 ― お茶の国の小さな茶屋", color:"#c9a24b",
+   flavor:"「お茶でも飲みながら、どうぞ」",
+   caption:"湯気の立つ茶屋。急がない会話が似合う国。",
+   desc:"オランダの開発者が生んだ、小さくて温かい国です。名前の通り気取らず、常連が茶屋に集まって世間話をするような空気があります。日本の部屋では、朝の挨拶から近況報告まで、生活の匂いのする会話がゆっくり流れています。",
+   spots:[
+     ["JP CQCQCQ-J","日本の茶屋の本店。まずはここで一服。","本店"],
+     ["Global JAPANESE","世界に開いた座敷。海外から日本語で話したい人も集まります。",""],
+     ["各国の部屋","国ごとの小さな部屋が並ぶ路地。覗いてみるだけでも楽しい。",""]],
+   manners:"茶屋の作法は、挨拶と相づち。話の輪に入るときは、まず一言「こんにちは」から。",
+   motif:"teahouse", sky:["#f3d9a4","#fdf3dd"], hill:"#a98a4e" },
+ { id:"dmr", name:"DMR", reading:"ディーエムアール国 ― トークグループの大都市", color:"#b3542e",
+   flavor:"「ピピッ。送信許可、よし」",
+   caption:"高層ビルの街。行き先はトークグループ番号で指定する。",
+   desc:"業務無線の血を引く、都会的な国です。行き先は「トークグループ（TG）」という番号で指定し、世界中・国ごと・言語ごとに区画が分かれています。PTTを押すと「ピピッ」と送信許可音（Talk Permit Tone）が鳴り、それを待ってから話し始めるのが都会の作法です。",
+   spots:[
+     ["BrandMeister TG440","日本語の区画。日本の旅人はまずここへ。","日本"],
+     ["BrandMeister TG208","フランス語圏の区画。拙いフランス語でも、温かく迎えてくれる人々がいます。","仏語圏"],
+     ["TG91 ほか世界の区画","世界共通の広場から地方の路地まで、番号の数だけ町があります。",""]],
+   manners:"PTTを押したら、ピピッ（送信許可音）を待ってから話す。頭切れ防止は都会の礼儀です。",
+   motif:"city", sky:["#e8a37c","#fdeeda"], hill:"#8a5a44" },
+ { id:"allstar", name:"AllStarLink", reading:"オールスターリンク国 ― 電話交換手の国", color:"#7a6bb0",
+   flavor:"「もしもし、交換手さん。あのノードへ」",
+   caption:"電話交換台のある町。ノード番号を告げて、つないでもらう。",
+   desc:"アナログ無線とインターネットをつなぐ、電話交換の国です。各地のノードには番号が振られ、番号を告げれば遠くの町のレピータやハブへ接続できます。音声はアナログの温かみを残し、ベテランの交換手たちが町の会話を支えています。",
+   spots:[
+     ["ハブノード","多くの町が集まる交換局。賑やかな会話はここから。","交換局"],
+     ["各地のノード番号の町","番号ひとつで訪ねられる、小さな町のレピータたち。",""],
+     ["ブリッジ航路の港","他国へ橋が架かる港町も。アナログの声がデジタル国へ渡ります。",""]],
+   manners:"接続・切断の操作音が町に響きます。操作の前後に一言添えると、交換手への礼儀になります。",
+   motif:"exchange", sky:["#c3b8e0","#f1ecfb"], hill:"#6a5d99" },
+ { id:"echolink", name:"EchoLink", reading:"エコーリンク国 ― 古い港町の国", color:"#4e8a8a",
+   flavor:"「この港から、世界が始まった」",
+   caption:"石畳の港町。VoIP無線の歴史が積み重なる場所。",
+   desc:"インターネットと無線をつなぐ試みの、古い港町です。コールサインの認証を受けて入国し、世界中のレピータやリンク局へ船を出します。新しい国々に押され気味でも、港の灯は今も消えていません。ここから旅を始めた先輩たちが、たくさんいます。",
+   spots:[
+     ["レピータリンクの桟橋","各地のレピータへ直接つながる桟橋。地元の声が聞こえます。",""],
+     ["カンファレンスルーム","大勢が集まる集会所。ネット（定期交信会）の会場にも。",""],
+     ["個人局の小舟","自宅の無線機をリンクした小さな入口。訪問は礼儀正しく。",""]],
+   manners:"入国にはコールサイン認証が必要です。港では挨拶を忘れずに。",
+   motif:"port", sky:["#9fc6c0","#eef7f2"], hill:"#477a76" },
+ { id:"m17", name:"M17", reading:"エムセブンティーン国 ― オープンな工房島", color:"#c2607a",
+   flavor:"「設計図は、みんなのもの」",
+   caption:"風車と工房の島。作る人たちが集まる場所。",
+   desc:"オープンソースを掲げる、若い工房島です。方式もコーデックも公開され、「自分で作って参加する」ことが歓迎されます。人口はまだ少なめですが、島の人々の熱量は高く、新しい道具が次々と生まれています。未来の地図では、もっと大きな国になっているかもしれません。",
+   spots:[
+     ["M17リフレクター","島の集会所。M17-に続く名前で部屋が分かれています。",""],
+     ["工房の路地","自作機や実験の話が飛び交う場所。聞くだけでも勉強になります。",""],
+     ["橋の工事現場","他国へのブリッジが少しずつ架かっていく最前線。",""]],
+   manners:"実験中の島です。うまくいかない日も含めて楽しむのが、この国の流儀。",
+   motif:"workshop", sky:["#f0b8c4","#fdf0f2"], hill:"#9a5a6c" },
+ { id:"p25", name:"P25", reading:"ピートゥエンティファイブ国 ― 見張り塔の国", color:"#5a6e7f",
+   flavor:"「規律正しく、しかし温かく」",
+   caption:"丘の上の見張り塔。公共安全の血を引く、端正な国。",
+   desc:"公共安全無線の方式を祖先に持つ、端正な国です。アマチュアの世界ではリフレクターを介して各地がつながり、音声の質感にも独特の品があります。人口は多くありませんが、その分、訪れる者同士の距離は近く感じられます。",
+   spots:[
+     ["P25リフレクター","国の集会所。番号で行き先を指定します。",""],
+     ["NACの門","アクセスコードの門番がいる入口。作法を守って入国を。",""],
+     ["橋のたもとの町","DMRなど他国と橋でつながる町も点在します。",""]],
+   manners:"規律の国では、短く明瞭に。でも会話そのものは、案外あたたかいものです。",
+   motif:"tower", sky:["#aebfcc","#eef3f6"], hill:"#55697a" },
+ { id:"nxdn", name:"NXDN", reading:"エヌエックスディーエヌ国 ― 狭い谷間の国", color:"#7d9a4e",
+   flavor:"「細い道の先に、静かな村」",
+   caption:"谷間を走る細い鉄道。狭帯域の、ささやかな国。",
+   desc:"6.25kHzという細い帯域を使う、谷間の国です。道は細くとも、声はしっかり届く。リフレクターを介して各地の村がつながり、ひっそりと、しかし確かに会話が続いています。地図の端で見つけたとき、ちょっと嬉しくなる国です。",
+   spots:[
+     ["NXDNリフレクター","谷間の集会所。村々はここで出会います。",""],
+     ["細い鉄道の駅","各地の入口。地元の声が、細い線路を伝ってきます。",""],
+     ["橋のたもとの町","他国へのブリッジで、谷の外とも行き来があります。",""]],
+   manners:"細い道では譲り合いを。送信の合間（ブレーク）を大切に。",
+   motif:"valley", sky:["#c4d8a8","#f4f8e8"], hill:"#6d8a4a" }
+];
+
+/* 地図上の配置（架空の世界） */
+var MAP_POS = {
+  echolink:[150,140,105,72], allstar:[320,215,115,80], beacon:[520,190,130,92],
+  peanut:[300,390,100,68], dstar:[520,395,120,82], dmr:[745,150,118,84],
+  p25:[760,320,92,68], nxdn:[640,455,92,60], wiresx:[800,470,88,58], m17:[140,450,92,62]
+};
+var BRIDGES = [["beacon","allstar"],["beacon","dmr"],["dstar","peanut"],["dmr","p25"],
+               ["dmr","nxdn"],["allstar","echolink"],["m17","dstar"],["p25","nxdn"]];
+
+/* ---------- SVGイラスト ---------- */
+function blobPath(cx,cy,rx,ry,seed){
+  var pts=[],n=9,i,a,w;
+  for(i=0;i<n;i++){a=i/n*Math.PI*2;w=1+0.16*Math.sin(seed+i*2.7)+0.08*Math.cos(seed*2+i*4.1);
+    pts.push([cx+Math.cos(a)*rx*w,cy+Math.sin(a)*ry*w]);}
+  var d="M"+((pts[0][0]+pts[n-1][0])/2).toFixed(1)+","+((pts[0][1]+pts[n-1][1])/2).toFixed(1);
+  for(i=0;i<n;i++){var p=pts[i],q=pts[(i+1)%n];
+    d+=" Q"+p[0].toFixed(1)+","+p[1].toFixed(1)+" "+((p[0]+q[0])/2).toFixed(1)+","+((p[1]+q[1])/2).toFixed(1);}
+  return d+" Z";
+}
+function sceneSVG(c){
+  var g="g"+c.id, m="";
+  var sun='<circle cx="640" cy="78" r="34" fill="#fff3cf" opacity=".95"/><circle cx="640" cy="78" r="52" fill="#fff3cf" opacity=".35"/>';
+  var hills='<path d="M0,215 Q160,150 330,205 T720,190 V300 H0 Z" fill="'+c.hill+'" opacity=".45"/>'+
+            '<path d="M0,252 Q200,200 400,242 T720,238 V300 H0 Z" fill="'+c.hill+'" opacity=".8"/>';
+  var waves='<g stroke="#ffffff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round">'+
+    '<path d="M60,272 q18,-10 36,0 t36,0"/><path d="M470,282 q18,-10 36,0 t36,0"/><path d="M250,290 q18,-10 36,0 t36,0"/></g>';
+  if(c.motif==="lighthouse") m=
+    '<path d="M330,258 L352,110 H388 L410,258 Z" fill="#fdf6e3"/><path d="M340,205 L400,205 L406,238 L334,238 Z" fill="#b3542e"/>'+
+    '<path d="M346,150 L394,150 L398,178 L342,178 Z" fill="#b3542e"/><rect x="348" y="82" width="44" height="30" rx="4" fill="#43351f"/>'+
+    '<circle cx="370" cy="97" r="10" fill="#ffe9a8"/><path d="M348,90 L150,40 L160,120 Z" fill="#ffe9a8" opacity=".45"/>'+
+    '<path d="M392,90 L590,40 L580,120 Z" fill="#ffe9a8" opacity=".45"/>'+
+    '<path d="M120,268 l26,-34 l8,34 Z M560,272 l24,-30 l8,30 Z" fill="#fdf6e3"/>'+waves;
+  else if(c.motif==="observatory") m=
+    '<circle cx="120" cy="60" r="3" fill="#fff"/><circle cx="230" cy="40" r="2.4" fill="#fff"/><circle cx="480" cy="52" r="3" fill="#fff"/>'+
+    '<circle cx="600" cy="110" r="2.4" fill="#fff"/><circle cx="330" cy="80" r="2" fill="#fff"/><circle cx="70" cy="130" r="2" fill="#fff"/>'+
+    '<path d="M300,258 V190 a70,58 0 0 1 140,0 V258 Z" fill="#e8ecf4"/><path d="M300,196 a70,58 0 0 1 140,0 Z" fill="#8fa5c9"/>'+
+    '<rect x="392" y="108" width="16" height="66" rx="7" transform="rotate(38 400 140)" fill="#43351f"/>'+
+    '<rect x="352" y="216" width="36" height="42" rx="16" fill="#33477d"/>'+
+    '<path d="M150,258 l14,-44 l14,44 Z M540,258 l14,-44 l14,44 Z" fill="#2e3d63"/>';
+  else if(c.motif==="cabin") m=
+    '<g fill="#476b4c"><path d="M90,258 l26,-84 l26,84 Z"/><path d="M150,262 l20,-64 l20,64 Z"/>'+
+    '<path d="M540,260 l26,-88 l26,88 Z"/><path d="M605,264 l20,-62 l20,62 Z"/></g>'+
+    '<rect x="300" y="196" width="130" height="64" fill="#8a6742"/><path d="M282,198 L365,148 L448,198 Z" fill="#6d4f30"/>'+
+    '<rect x="348" y="218" width="34" height="42" fill="#5d4226"/><rect x="312" y="212" width="24" height="24" fill="#ffe9a8"/>'+
+    '<path d="M365,148 V96" stroke="#43351f" stroke-width="4"/><path d="M340,112 h50 M348,100 h34" stroke="#43351f" stroke-width="3"/>'+
+    '<circle cx="365" cy="90" r="5" fill="#b3542e"/>';
+  else if(c.motif==="teahouse") m=
+    '<rect x="255" y="186" width="215" height="74" fill="#fdf0d8"/><path d="M228,190 Q362,128 497,190 L470,204 Q362,158 255,204 Z" fill="#8a6742"/>'+
+    '<rect x="335" y="212" width="54" height="48" fill="#c9a24b"/><rect x="278" y="210" width="34" height="34" fill="#ffe9a8"/>'+
+    '<rect x="414" y="210" width="34" height="34" fill="#ffe9a8"/>'+
+    '<path d="M330,150 q6,-16 0,-30 M365,146 q6,-16 0,-30 M400,150 q6,-16 0,-30" stroke="#fff" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/>'+
+    '<ellipse cx="362" cy="282" rx="70" ry="10" fill="#8a6742" opacity=".35"/>';
+  else if(c.motif==="city") m=
+    '<g><rect x="150" y="130" width="66" height="130" fill="#c97b5a"/><rect x="230" y="88" width="76" height="172" fill="#a85f42"/>'+
+    '<rect x="320" y="150" width="60" height="110" fill="#d99a76"/><rect x="395" y="70" width="82" height="190" fill="#8a4f36"/>'+
+    '<rect x="490" y="140" width="64" height="120" fill="#c97b5a"/></g>'+
+    '<g fill="#ffe9a8"><rect x="168" y="150" width="12" height="14"/><rect x="192" y="180" width="12" height="14"/>'+
+    '<rect x="252" y="112" width="12" height="14"/><rect x="276" y="150" width="12" height="14"/><rect x="252" y="196" width="12" height="14"/>'+
+    '<rect x="420" y="96" width="12" height="14"/><rect x="446" y="140" width="12" height="14"/><rect x="420" y="190" width="12" height="14"/>'+
+    '<rect x="510" y="168" width="12" height="14"/></g>'+
+    '<path d="M436,70 V34 M414,48 h44" stroke="#43351f" stroke-width="4"/><circle cx="436" cy="30" r="5" fill="#b3542e"/>';
+  else if(c.motif==="exchange") m=
+    '<rect x="250" y="150" width="225" height="110" fill="#e6def5"/><path d="M232,152 L362,102 L493,152 Z" fill="#6a5d99"/>'+
+    '<g fill="#43351f"><circle cx="292" cy="186" r="6"/><circle cx="332" cy="186" r="6"/><circle cx="372" cy="186" r="6"/><circle cx="412" cy="186" r="6"/>'+
+    '<circle cx="292" cy="220" r="6"/><circle cx="332" cy="220" r="6"/><circle cx="372" cy="220" r="6"/><circle cx="412" cy="220" r="6"/></g>'+
+    '<path d="M292,186 Q332,238 372,220 M332,186 Q372,238 412,220" stroke="#b3542e" stroke-width="3.5" fill="none"/>'+
+    '<path d="M120,260 V150 M600,260 V150" stroke="#43351f" stroke-width="5"/>'+
+    '<path d="M120,158 Q362,205 600,158" stroke="#43351f" stroke-width="2.5" fill="none" opacity=".6"/>';
+  else if(c.motif==="port") m=
+    '<rect x="120" y="170" width="80" height="80" fill="#f2e3c8"/><path d="M108,172 L160,132 L212,172 Z" fill="#a85f42"/>'+
+    '<rect x="215" y="190" width="66" height="60" fill="#e8d9bc"/><path d="M205,192 L248,158 L291,192 Z" fill="#8a5a44"/>'+
+    '<path d="M430,262 L470,190 L510,262 Z" fill="#fdf6e3"/><path d="M470,190 V262" stroke="#43351f" stroke-width="4"/>'+
+    '<path d="M405,264 h130 l-18,20 h-94 Z" fill="#6d4f30"/>'+waves;
+  else if(c.motif==="workshop") m=
+    '<rect x="290" y="196" width="150" height="64" fill="#f6e3d8"/><path d="M272,198 L365,150 L458,198 Z" fill="#9a5a6c"/>'+
+    '<rect x="340" y="218" width="50" height="42" fill="#c2607a"/>'+
+    '<path d="M150,260 V140" stroke="#43351f" stroke-width="6"/>'+
+    '<g fill="#fdf6e3"><path d="M150,140 L150,86 L178,140 Z"/><path d="M150,140 L204,140 L150,168 Z"/>'+
+    '<path d="M150,140 L150,194 L122,140 Z"/><path d="M150,140 L96,140 L150,112 Z"/></g><circle cx="150" cy="140" r="8" fill="#b3542e"/>'+
+    '<path d="M560,260 l18,-58 l18,58 Z" fill="#7d4a5c"/>';
+  else if(c.motif==="tower") m=
+    '<path d="M330,260 L352,120 H388 L410,260 Z" fill="#dfe7ee"/><rect x="338" y="86" width="64" height="38" rx="5" fill="#5a6e7f"/>'+
+    '<rect x="350" y="96" width="40" height="18" fill="#ffe9a8"/><path d="M370,86 V48" stroke="#43351f" stroke-width="4"/>'+
+    '<circle cx="370" cy="44" r="5" fill="#b3542e"/>'+
+    '<path d="M352,160 h36 M346,205 h48" stroke="#8fa5b5" stroke-width="5"/>'+
+    '<path d="M150,260 l16,-52 l16,52 Z M545,260 l16,-52 l16,52 Z" fill="#46586a"/>';
+  else /* valley */ m=
+    '<path d="M0,300 L190,120 L300,300 Z" fill="'+c.hill+'" opacity=".55"/><path d="M720,300 L530,110 L420,300 Z" fill="'+c.hill+'" opacity=".55"/>'+
+    '<path d="M300,300 Q360,240 420,300" stroke="#8a6742" stroke-width="7" fill="none"/>'+
+    '<g><rect x="322" y="238" width="76" height="26" rx="6" fill="#b3542e"/><rect x="334" y="246" width="14" height="12" fill="#ffe9a8"/>'+
+    '<rect x="356" y="246" width="14" height="12" fill="#ffe9a8"/><circle cx="340" cy="268" r="7" fill="#43351f"/><circle cx="382" cy="268" r="7" fill="#43351f"/></g>'+
+    '<path d="M250,262 l12,-38 l12,38 Z M450,262 l12,-38 l12,38 Z" fill="#55703c"/>';
+  return '<svg viewBox="0 0 720 300" role="img" aria-label="'+c.name+'国の風景イラスト">'+
+    '<defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0" stop-color="'+c.sky[0]+'"/><stop offset="1" stop-color="'+c.sky[1]+'"/></linearGradient></defs>'+
+    '<rect width="720" height="300" fill="url(#'+g+')"/>'+sun+
+    '<ellipse cx="150" cy="66" rx="70" ry="20" fill="#ffffff" opacity=".55"/><ellipse cx="520" cy="48" rx="56" ry="16" fill="#ffffff" opacity=".45"/>'+
+    hills+m+'</svg>';
+}
+
+/* ---------- ページ生成 ---------- */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function coverPage(){
+  var towers=COUNTRIES.slice(0,5).map(function(c,i){
+    var x=90+i*135;return '<g><path d="M'+x+',210 L'+(x+16)+',120 L'+(x+32)+',210" stroke="#7a6748" stroke-width="4" fill="none"/>'+
+    '<circle cx="'+(x+16)+'" cy="112" r="7" fill="'+c.color+'"/>'+
+    '<path d="M'+(x-2)+',96 a26,26 0 0 1 36,0 M'+(x-12)+',82 a40,40 0 0 1 56,0" stroke="'+c.color+'" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/></g>';
+  }).join("");
+  return '<div class="cover"><span class="badge">試 作 版</span>'+
+    '<h1>デジタルボイス<br>世界ガイドマップ</h1>'+
+    '<div class="sub">― もう一つの世界の、ご当地パンフレット ―</div>'+
+    '<svg class="cover-art" viewBox="0 0 720 240" role="img" aria-label="各地のアンテナから電波が広がるイラスト">'+
+    '<ellipse cx="360" cy="222" rx="320" ry="16" fill="#d9c49a" opacity=".6"/>'+towers+'</svg>'+
+    '<p style="max-width:520px;margin:6px auto 0">Beacon、D-STAR、DMR、Peanut……。<br>デジタルボイスのネットワークは、それぞれが一つの「国」です。<br>架空の世界地図をめくりながら、各国の風景と作法を眺めてください。</p>'+
+    '<p class="hint">右端をタップ、または <b>›</b> ボタンで開きます</p></div>';
+}
+function mapPage(){
+  var seed=3, shapes="", labels="", bridges="";
+  BRIDGES.forEach(function(pair){
+    var a=MAP_POS[pair[0]],b=MAP_POS[pair[1]];
+    var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-36;
+    bridges+='<path d="M'+a[0]+','+a[1]+' Q'+mx+','+my+' '+b[0]+','+b[1]+'" fill="none" stroke="#fdf6e3" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".9"/>';
+  });
+  COUNTRIES.forEach(function(c,i){
+    var p=MAP_POS[c.id]; seed+=1.7;
+    shapes+='<g class="country-shape" data-go="'+(i+2)+'" tabindex="0" role="button" aria-label="'+c.name+'国へ">'+
+      '<path d="'+blobPath(p[0],p[1],p[2],p[3],seed)+'" fill="'+c.color+'" opacity=".88" stroke="#fdf6e3" stroke-width="3"/>'+
+      '<circle cx="'+p[0]+'" cy="'+(p[1]-14)+'" r="6" fill="#fdf6e3"/>'+
+      '<text x="'+p[0]+'" y="'+(p[1]+22)+'" text-anchor="middle" font-size="25" font-weight="bold" fill="#fffdf4" style="font-family:var(--serif)">'+c.name+'</text></g>';
+  });
+  var chips=COUNTRIES.map(function(c,i){
+    return '<button type="button" class="chip" data-go="'+(i+2)+'"><i style="background:'+c.color+'"></i>'+c.name+'</button>';
+  }).join("");
+  return '<div class="map-head"><h2>世界地図</h2><p>国をタップすると、その国のパンフレットへ飛びます。点線はブリッジ航路（橋）です。</p></div>'+
+    '<div class="map-wrap"><svg viewBox="0 0 920 580" role="img" aria-label="デジタルボイスネットワークの架空の世界地図">'+
+    '<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd8cb"/><stop offset="1" stop-color="#93bcae"/></linearGradient></defs>'+
+    '<rect width="920" height="580" fill="url(#sea)"/>'+
+    '<g stroke="#ffffff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round">'+
+    '<path d="M40,300 q16,-9 32,0 t32,0"/><path d="M830,90 q16,-9 32,0 t32,0"/><path d="M430,90 q16,-9 32,0 t32,0"/>'+
+    '<path d="M60,540 q16,-9 32,0 t32,0"/><path d="M820,545 q16,-9 32,0 t32,0"/></g>'+
+    '<text x="462" y="320" text-anchor="middle" font-size="17" letter-spacing="6" fill="#5d8474" style="font-family:var(--serif)">ヴ ォ イ プ 洋</text>'+
+    bridges+shapes+
+    '<g transform="translate(858,60)"><circle r="26" fill="none" stroke="#5d8474" stroke-width="2"/>'+
+    '<path d="M0,-24 L6,0 L0,24 L-6,0 Z" fill="#b3542e"/><text y="-34" text-anchor="middle" font-size="16" fill="#43351f" style="font-family:var(--serif)">北</text></g>'+
+    '</svg></div>'+
+    '<div class="chips">'+chips+'</div>'+
+    '<p class="map-note">※ この地図は実在の地理とは関係のない、仮想空間のイメージ図です。国の大きさや位置は、雰囲気で決めています。</p>';
+}
+function countryPage(c,i){
+  var spots=c.spots.map(function(s){
+    return '<li><b>'+esc(s[0])+'</b>'+(s[2]?'<span class="tag" style="background:'+c.color+'">'+esc(s[2])+'</span>':"")+
+      '<span class="note">'+esc(s[1])+'</span></li>';
+  }).join("");
+  return '<div class="stamp">'+esc(c.name)+'<br>入国記念</div>'+
+    '<div class="kicker">第 '+(i+1)+' 国</div>'+
+    '<div class="country-head"><h2>'+esc(c.name)+'</h2><div class="reading">'+esc(c.reading)+'</div></div>'+
+    '<p class="flavor">'+esc(c.flavor)+'</p><hr class="rule">'+
+    '<figure class="scene" style="margin-left:0;margin-right:0">'+sceneSVG(c)+'<figcaption>'+esc(c.caption)+'</figcaption></figure>'+
+    '<div class="cols"><div><h3>この国の風景</h3><p>'+esc(c.desc)+'</p></div>'+
+    '<div><h3>首都と町 ― 代表リフレクター／ルーム</h3><ul class="spots">'+spots+'</ul></div></div>'+
+    '<div class="manners"><h3 style="font-family:var(--serif);font-size:16px;letter-spacing:.14em;margin:12px 0 4px">旅の作法</h3><p>'+esc(c.manners)+'</p></div>';
+}
+
+function glossPage(kicker,title,intro,items){
+  var rows=items.map(function(t){
+    return '<li><b>'+esc(t[0])+'</b><span class="jp">'+esc(t[1])+'</span>'+
+      '<span class="note">'+esc(t[2])+'</span>'+
+      (t[3]?'<span class="say">伝えるとき：'+esc(t[3])+'</span>':"")+'</li>';
+  }).join("");
+  return '<div class="kicker">'+esc(kicker)+'</div>'+
+    '<h2 style="font-size:clamp(26px,5vw,38px);margin-top:8px">'+esc(title)+'</h2><hr class="rule">'+
+    '<p class="gloss-intro">'+esc(intro)+'</p><ul class="gloss">'+rows+'</ul>';
+}
+function glossarySoundPage(){
+  return glossPage("付 録 一","旅の言葉 ― 音の名前",
+    "音に名前が付くと、AIエージェントにも、開発者にも、検索窓にも、そのまま伝えられます。「ピピッという音」ではなく、名前で呼ぶための小さな用語集です。",
+    [
+      ["Talk Permit Tone（TPT）","送信許可音",
+       "PTTを押して、回線や部屋の発言権が確保された瞬間に鳴る「ピピッ」。この音を待ってから話し始めると、頭が切れません。",
+       "「TPTが鳴る前に話し始めて頭が切れる」"],
+      ["Roger Beep / Courtesy Tone","送信終了音",
+       "PTTを離したときに鳴る「ピッ」。送信が終わって、相手に順番を渡した合図です。TPTと対になる音です。",
+       "「ロジャービープの後に少し間を空ける」"],
+      ["Kerchunk","無言キーイング",
+       "PTTだけを押して何も言わずに離すこと、またそのときに聞こえる短い音。誰かいるか確かめるつもりでも、作法としては避けたい行為です。",
+       "「無言でキーイングせず、コールサインを名乗る」"],
+      ["Squelch Tail","スケルチテール",
+       "相手の送信が終わった直後に、一瞬だけ聞こえる「ザッ」というノイズ。回線が閉じたことを耳で知る手がかりになります。",
+       "「スケルチテールが長い」"],
+      ["Hang Time","ハングタイム",
+       "送信が終わった後も、リピーターやルームがしばらく開いたままになる時間。この間に返信すると、つながりが途切れません。",
+       "「ハングタイムのうちに返す」"],
+      ["TOT（Time-Out Timer）","送信時間制限",
+       "長く送信し続けると自動で切断される仕組みと、その制限時間。切れる前に警告音が鳴る機種やアプリもあります。",
+       "「TOTの警告が鳴ったら一度離す」"]
+    ]);
+}
+function glossaryPlacePage(){
+  return glossPage("付 録 二","旅の言葉 ― 場所と作法の名前",
+    "同じ「集まる場所」でも、国ごとに呼び名が違います。呼び名の違いそのものが、その国の歴史と作法を表しています。",
+    [
+      ["Reflector / Room / Talkgroup","リフレクター／ルーム／トークグループ",
+       "人が集まる場所の呼び名。D-STARではリフレクター、Beaconではルーム、DMRではトークグループ（TG）。XLX123のような番号は、住所であって名前ではありません。",
+       "「どのルーム／TGにいるか」"],
+      ["Bridge（Bridged）","ブリッジ",
+       "異なるネットワーク同士を橋渡しして、声を行き来させる接続。このガイドマップの点線の航路です。橋の向こうの作法も一緒に渡ってきます。",
+       "「ブリッジされた部屋」"],
+      ["Net","ネット（定時交信会）",
+       "決まった時刻に集まって順番に話す交信会。進行役（ネットコントロール）がいることが多く、初めての土地ではまず聞くのが作法です。",
+       "「土曜のネットに参加する」"],
+      ["Ragchew","ラグチュー",
+       "用件だけではない、ゆっくりしたおしゃべりの交信。旅先で長居する楽しみそのものです。",
+       "「ラグチュー向きの部屋」"],
+      ["Break","ブレーク",
+       "交信中の二局の間に、入りたいときに短く声をかける合図。緊急時と、参加したいときとで、重みが変わります。",
+       "「ブレークを入れて参加する」"],
+      ["Doubling（Double）","ダブり",
+       "二局が同時に送信して、互いの声が潰れてしまうこと。デジタルでは片方だけが残ることもあります。",
+       "「ダブったのでもう一度」"],
+      ["Last Heard","ラストハード",
+       "最後に聞こえた局の一覧。誰がこの土地にいたのかを、後から眺められる足跡です。",
+       "「Last Heardで相手を確認する」"],
+      ["Hotspot / Node","ホットスポット／ノード局",
+       "自宅などに置く小さな中継装置・中継局。電波の届く範囲は狭くても、向こう側は世界中につながっています。",
+       "「自宅ノード経由で入る」"],
+      ["Vocoder / Codec","ボコーダー／コーデック",
+       "声をデジタルに変換する方式。AMBE、Codec2、Opusなど、国ごとに方式が違うため、国境を越えると声の質感が変わります。",
+       "「コーデック変換で音が変わる」"],
+      ["Latency / Jitter","遅延／ジッター",
+       "声が届くまでの遅れと、その揺らぎ。遅延が大きい土地では、相手の返事を少し長めに待つのが作法です。",
+       "「遅延があるので間を空ける」"]
+    ]);
+}
+function indexPage(){
+  var rows=COUNTRIES.map(function(c,i){
+    return '<li><button type="button" data-go="'+(i+2)+'"><i style="background:'+c.color+'"></i><b>'+c.name+'</b>'+
+      '<span>'+esc(c.reading.split("―")[1].trim())+'</span><em>'+(i+3)+' ページ</em></button></li>';
+  }).join("");
+  var appendix=
+    '<li><button type="button" data-go="'+(COUNTRIES.length+2)+'"><i style="background:#b3542e"></i><b>付録一 旅の言葉 ― 音の名前</b>'+
+    '<span>Talk Permit Tone ほか</span><em>'+(COUNTRIES.length+3)+' ページ</em></button></li>'+
+    '<li><button type="button" data-go="'+(COUNTRIES.length+3)+'"><i style="background:#5d8474"></i><b>付録二 旅の言葉 ― 場所と作法の名前</b>'+
+    '<span>Reflector / Room / TG ほか</span><em>'+(COUNTRIES.length+4)+' ページ</em></button></li>';
+  return '<div class="kicker">巻 末</div><h2 style="font-size:clamp(26px,5vw,38px);margin-top:8px">国名インデックス</h2><hr class="rule">'+
+    '<ul class="index-list">'+rows+appendix+'</ul>'+
+    '<p class="colophon">デジタルボイス世界ガイドマップ（試作版）<br>'+
+    'この冊子は、デジタルボイスネットワークの世界を「もう一つの世界」として眺めるための、イメージ優先のパンフレットです。'+
+    'リフレクターやルームの名称は実在のものを挙げていますが、国の位置・大きさ・風景は架空のものです。'+
+    '実際の接続方法や最新の状況は、各ネットワークの案内をご確認ください。<br><br>73 &amp; 88 ― よい旅を。</p>';
+}
+var PAGES=[coverPage(),mapPage()].concat(COUNTRIES.map(countryPage)).concat([glossarySoundPage(),glossaryPlacePage(),indexPage()]);
+
+/* ---------- ページめくり ---------- */
+var cur=0, busy=false;
+var book=document.getElementById("book"), content=document.getElementById("content"),
+    scroll=document.getElementById("scroll"), folio=document.getElementById("folio");
+var btnPrev=document.getElementById("btnPrev"), btnNext=document.getElementById("btnNext"),
+    edgePrev=document.getElementById("edgePrev"), edgeNext=document.getElementById("edgeNext");
+function render(){
+  content.innerHTML=PAGES[cur]; scroll.scrollTop=0;
+  folio.textContent=(cur+1)+" / "+PAGES.length;
+  btnPrev.disabled=edgePrev.disabled=(cur===0);
+  btnNext.disabled=edgeNext.disabled=(cur===PAGES.length-1);
+  document.getElementById("homeBtn").style.display=(cur<=1)?"none":"";
+}
+function goTo(n){
+  n=Math.max(0,Math.min(PAGES.length-1,n));
+  if(busy||n===cur)return;
+  busy=true;
+  var dir=n>cur?"flip-next":"flip-prev";
+  book.classList.add(dir);
+  setTimeout(function(){cur=n;render();},270);
+  setTimeout(function(){book.classList.remove(dir);busy=false;},580);
+}
+btnNext.onclick=edgeNext.onclick=function(){goTo(cur+1);};
+btnPrev.onclick=edgePrev.onclick=function(){goTo(cur-1);};
+document.getElementById("homeBtn").onclick=function(){goTo(1);};
+content.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go]"); if(t)goTo(parseInt(t.getAttribute("data-go"),10));
+});
+content.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var t=e.target.closest&&e.target.closest("[data-go]");
+  if(t){e.preventDefault();goTo(parseInt(t.getAttribute("data-go"),10));}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight")goTo(cur+1);
+  else if(e.key==="ArrowLeft")goTo(cur-1);
+});
+var tx=null,ty=null;
+book.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+book.addEventListener("touchend",function(e){
+  if(tx===null)return;
+  var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)goTo(cur+(dx<0?1:-1));
+  tx=ty=null;
+},{passive:true});
+render();
+</script>
+</body>
+</html>
